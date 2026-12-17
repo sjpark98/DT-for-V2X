@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DT for V2X · Scene builder</title>
+    <link rel="stylesheet" href="/static/style.css" />
+    <script type="importmap">
+      { "imports": { "three": "/vendor/three.module.min.js" } }
+    </script>
+    <script type="module" src="/static/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="shell header">
+        <a href="#studio" class="brand"
+          ><svg viewBox="0 0 36 36" aria-hidden="true">
+            <path d="M3 23 18 32 33 23M3 16 18 25 33 16 18 7Z" />
+            <path d="m11 18 7-4 7 4M18 14V4" />
+            <circle cx="18" cy="4" r="2" /></svg
+          >DT for V2X</a
+        >
+        <nav><a href="#studio">Scene builder</a><a href="#guide">Guide &amp; video ↘</a></nav>
+        <a
+          href="https://github.com/hslyu/sionna-scene-baker"
+          target="_blank"
+          rel="noreferrer"
+          class="baker"
+          >Built with <b>SceneBaker ↗</b></a
+        >
+      </div>
+    </header>
+    <main class="shell">
+      <section id="studio">
+        <div class="head">
+          <div>
+            <small>VEHICLE TO INFRASTRUCTURE &nbsp; / &nbsp; UPLINK</small>
+            <h1>Build a vehicular digital twin</h1>
+          </div>
+          <div id="source">Connecting to local data…</div>
+        </div>
+        <div class="studio">
+          <div class="view">
+            <div class="viewtop">
+              <div class="tabs">
+                <button id="plan" class="active">2D map</button
+                ><button disabled id="three">3D replay</button>
+              </div>
+              <div class="tools">
+                <button id="zoomIn" aria-label="Zoom in">+</button
+                ><button id="zoomOut" aria-label="Zoom out">−</button
+                ><button id="focus" hidden>Vehicles</button><button id="resetView">Fit</button>
+              </div>
+            </div>
+            <div id="viewport">
+              <canvas
+                id="map"
+                aria-label="BSM positions, geographic selection and station placement"
+              ></canvas>
+              <div id="webgl" hidden></div>
+              <div class="north" id="north">
+                N<svg viewBox="0 0 20 23"><path d="M10 1 2 21 10 17 18 21Z" fill="currentColor" /></svg>
+              </div>
+              <div id="hint">Click the map to set the center</div>
+              <div id="busy" hidden>
+                <div class="spinner"></div>
+                <span id="progress"></span>
+              </div>
+            </div>
+            <div class="legend">
+              <span><i class="fix"></i>BSM track</span
+              ><span id="areaKey"><i class="area"></i>Boundary</span
+              ><span hidden id="roadKey"><i class="road"></i>Road exclusion</span
+              ><span hidden id="bsKey"><i class="pin"></i>BS / RSU</span
+              ><span hidden id="rayKey"><i class="ray"></i>RT path</span>
+              <div id="coords"></div>
+            </div>
+            <div class="playbar" id="playbar" hidden>
+              <button id="play">▶ Play</button
+              ><input type="range" id="frame" value="0" min="0" aria-label="Replay frame" /><output
+                id="clock"
+              ></output>
+              <div id="metrics"></div>
+            </div>
+          </div>
+          <aside>
+            <div id="choose">
+              <h2><span>01</span> Choose the area</h2>
+              <label>Recorded region<select id="regions" disabled></select></label>
+              <p>Click a point on the map or enter the center coordinates in degrees.</p>
+              <div class="fields">
+                <label>Latitude<input id="centerLat" type="number" step="any" /></label>
+                <label>Longitude<input id="centerLon" type="number" step="any" /></label>
+              </div>
+              <div class="line">
+                <label
+                  >Radius · m<input id="radius" type="number" min="25" max="1000" step="any" /></label
+                ><span id="size"></span>
+              </div>
+              <div class="fields">
+                <label
+                  >Base stations<input id="stations" type="number" min="1" max="32" step="1"
+                /></label>
+                <label>Vehicles at once<input id="vehicles" type="number" min="1" step="1" /></label>
+              </div>
+              <div class="line">
+                <label class="check"><input type="checkbox" id="terrain" />SRTM terrain</label
+                ><span id="capacity"></span>
+              </div>
+              <p id="network"></p>
+              <button class="primary" id="build" disabled>Build with SceneBaker <span>→</span></button>
+              <div class="next"><span>02</span> Place base stations</div>
+              <div class="next"><span>03</span> Simulate uplinks</div>
+            </div>
+            <div id="trace" hidden>
+              <button id="back" class="back">← Change area or counts</button>
+              <h2><span>02</span> Place base stations</h2>
+              <p>
+                Keep automatic sites or select a station and click open land. Roads, buildings, water and
+                recorded fixes are excluded.
+              </p>
+              <div class="line">
+                <label>Active station<select id="station"></select></label
+                ><button id="random">Shuffle auto</button>
+              </div>
+              <div class="fields">
+                <label>Latitude<input id="lat" type="number" step="any" placeholder="Auto" /></label>
+                <label>Longitude<input id="lon" type="number" step="any" placeholder="Auto" /></label>
+              </div>
+              <div class="line">
+                <button id="apply" class="back">Set coordinates</button
+                ><button id="auto" class="back">Reset to auto</button>
+              </div>
+              <hr />
+              <h2><span>03</span> Simulate uplinks</h2>
+              <p id="setup"></p>
+              <details>
+                <summary>Recording time &amp; duration</summary>
+                <label>Recorded window · UTC<select id="windows"></select></label>
+                <div class="line">
+                  <label>Start time · Unix ms<input id="start" type="number" step="1" /></label
+                  ><label>Seconds<input id="duration" type="number" min="1" max="60" step="1" /></label>
+                </div>
+              </details>
+              <button id="run" class="primary">Trace &amp; transmit <span>→</span></button>
+              <div id="results" hidden>
+                <div id="summary"></div>
+                <div id="saved">
+                  <strong>Saved on the server</strong>
+                  <code id="serverPath"></code>
+                  <button id="copyPython" class="back">Copy Python code</button>
+                  <textarea id="python" readonly hidden aria-label="Python code for this run"></textarea>
+                </div>
+                <a id="download" download>Download scene, paths &amp; packets ↓</a>
+              </div>
+            </div>
+            <div id="alert" role="status"></div>
+          </aside>
+        </div>
+        <div class="credits">
+          <span id="attribution"></span
+          ><span
+            >Scene generation by <a href="https://github.com/hslyu/sionna-scene-baker">SceneBaker</a> ·
+            <a href="https://arxiv.org/abs/2608.04546">Lyu et al., 2026 ↗</a> &nbsp; / &nbsp;
+            Propagation by <a href="https://github.com/NVlabs/sionna-rt">Sionna RT</a></span
+          >
+        </div>
+      </section>
+      <section id="guide">
+        <small>FIELD EXAMPLE &nbsp; / &nbsp; TYSONS, VIRGINIA</small>
+        <h1>From safety messages to radio paths</h1>
+        <div class="guide">
+          <div>
+            <video
+              muted
+              loop
+              playsinline
+              autoplay
+              controls
+              preload="metadata"
+              aria-label="Tysons, moving vehicles and changing Sionna RT rays"
+              src="/media/tysons.mp4"
+            ></video>
+            <p>
+              Four seconds of recorded AMCD motion. The yellow lines show Sionna RT paths for two
+              stations at 100 ms intervals. The cars are visual markers. This example stays the same when
+              you change the map above.
+            </p>
+          </div>
+          <div class="copy">
+            <h3>01 &nbsp; Locate the drive</h3>
+            <p>
+              The local CSV or Parquet file supplies time, latitude, longitude, heading and speed. The
+              radius limits which vehicles enter the replay.
+            </p>
+            <h3>02 &nbsp; Bake the environment</h3>
+            <p>
+              <a href="https://github.com/hslyu/sionna-scene-baker">SceneBaker</a> builds terrain, roads
+              and buildings from OpenStreetMap and optional SRTM elevations. Its local projection maps
+              both BS and BSM coordinates into the same scene.
+            </p>
+            <h3>03 &nbsp; Trace moving links</h3>
+            <p>
+              Sionna RT computes direct and reflected paths between each station and each active vehicle.
+              Sionna PHY maps vehicle payloads to QAM symbols and recovers bytes at each station. Load a
+              JSON profile with <code>--radio</code>. To change packets and frequencies for each vehicle,
+              edit <code>packet_fn</code> and <code>resource_fn</code> in
+              <a href="https://github.com/sjpark98/DT-for-V2X/blob/main/examples/customize.py"
+                >examples/customize.py</a
+              >
+              and start the app with <code>--policy examples.customize</code>.
+            </p>
+          </div>
+        </div>
+        <div class="shots">
+          <a href="/media/plan.jpg"
+            ><img
+              src="/media/plan.jpg"
+              loading="lazy"
+              alt="Plan view of the Tysons station and nearby BSMs" /></a
+          ><a href="/media/tysons.jpg"
+            ><img
+              src="/media/tysons.jpg"
+              loading="lazy"
+              alt="Sionna RT paths through the Tysons SceneBaker model"
+          /></a>
+        </div>
+        <p>
+          Tysons reference · <a href="https://data.transportation.gov/d/eezi-v4pm">USDOT AMCD</a> · ©
+          <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · SRTM
+        </p>
+        <p>
+          <b>Scene generation</b> &nbsp; Hyeonsu Lyu, Minwoo Kim, Sojeong Park and Hyun Jong Yang.
+          <a href="https://arxiv.org/abs/2608.04546"
+            >SceneBaker: Radio-Ready Scene Generation for Sionna Ray-Tracing</a
+          >
+          (2026).
+          <a
+            href="https://github.com/hslyu/sionna-scene-baker/tree/ed26f04f463ceb5d2bee4357147da3ce30248f0c"
+            >Source ed26f04 ↗</a
+          >
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

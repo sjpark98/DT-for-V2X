@@ -1,0 +1,3 @@
+# Tysons map
+
+[tysons.osm.gz](tysons.osm.gz) contains a compressed XML extract of Tysons, Virginia, from © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). The extract is available under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The geographic extent is 38.909–38.936° N and 77.249–77.218° W. The extract preserves coordinates, geometry relationships, road names and scene attributes. Contributor metadata and unrelated tags have been removed. The compressed map is included for reproducible local scene generation. It does not contain vehicle records.

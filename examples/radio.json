@@ -1,0 +1,21 @@
+{
+  "frequency_hz": 3500000000,
+  "site_height_m": 10,
+  "vehicle_height_m": 1.5,
+  "max_depth": 2,
+  "tones": 64,
+  "spacing_hz": 15000,
+  "cp_s": 0.000005,
+  "noise_figure_db": 6,
+  "seed": 12,
+  "traffic": {
+    "bits_per_symbol": 2,
+    "power_dbm": 17,
+    "every_n_frames": 1
+  },
+  "vehicles": {
+    "0": {"resource": 0, "payload_bytes": 96},
+    "1": {"resource": 0, "payload_bytes": 72, "every_n_frames": 2},
+    "2": {"resource": 2, "bits_per_symbol": 4, "power_dbm": 12}
+  }
+}
